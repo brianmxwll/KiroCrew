@@ -1124,8 +1124,10 @@ async def _run_chat(
         _directive_channel_origin=_directive_channel_origin,
         _directive_source_channels=_directive_source_channels,
         _directive_owner_origin=_directive_owner_origin,
-        _commands_off=_commands_off,
-        _expansions_off=_expansions_off,
+        # An app wrote a grant's prompt: its first word is no dashboard command and
+        # its mentions name none of the owner's prompts or skills.
+        _commands_off=_commands_off or bool(_grant_of(slot)),
+        _expansions_off=_expansions_off or bool(_grant_of(slot)),
         _recovery_echo_owed=_recovery_echo_owed,
         _card_origin=_card_origin or bool(_grant_of(slot)),
         _prompt_on_channel=_prompt_on_channel,

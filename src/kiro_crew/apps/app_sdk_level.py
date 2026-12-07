@@ -365,6 +365,14 @@ Level 61 adds backend SDK names, one batch, each the gateway's own class by refe
 ``AWSError``, what ``ctx.aws_cli`` raises for a failed call; and ``ArtifactNotFoundError``
 and ``ArtifactValidationError``, what ``ctx.artifact_library.read`` raises. An app catches
 them in code that runs before a hook has handed it a context. They grant nothing.
+
+Level 63 adds ``agent`` on ``ctx.members.create``: an app makes a Bot on one of its own
+agents. The Bot is made as every Bot is, on its own file, and then given that agent's
+abilities as the Bot editor's Add abilities gives them (its servers, skills, resources and
+directions on the Bot's file, its hooks, permissions and tool settings on the Bot's worker
+only); an agent that is not the app's own, an add the worker cannot carry exactly and an
+add that would let a tool run without a prompt are refused, and the Bot made for the add
+is not kept. It adds no backend SDK name and no context seam.
 """
 
-APP_SDK_LEVEL = 61
+APP_SDK_LEVEL = 63

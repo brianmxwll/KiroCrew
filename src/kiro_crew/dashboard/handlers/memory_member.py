@@ -244,7 +244,8 @@ async def _record_recall_outcome(
 
     Only the delivered facts' memory keys and the session's tag, never the query or
     any row text, and only while a memory stage is on. An incognito or temporary
-    session writes nothing.
+    session writes no line and stamps the store instead
+    (:func:`~kiro_crew.injection_receipts.stamp_unreceipted`).
     """
     from kiro_crew import injection_receipts
     from kiro_crew import memory_shadow_trace as trace
@@ -255,6 +256,9 @@ async def _record_recall_outcome(
             return
         mode = await resolve_session_memory_mode(state, session)
         if not injection_receipts.records_session(mode):
+            # No outcome line names what this recall delivered, so Dreaming must
+            # not read the store's lessons as unused.
+            await asyncio.to_thread(injection_receipts.stamp_unreceipted, store)
             return
         injection_receipts.schedule_write(
             injection_receipts.build_outcome_line(

@@ -231,6 +231,7 @@ A session subscribes with the `resource_subscribe` MCP tool once `mcp_gateway.re
 | `kirocrew memory show [preferences\|projects\|history]` | Show the markdown memory layer (default: all three; `--format md\|json`, `--since YYYY-MM-DD` for history) |
 | `kirocrew memory dream list` | Print the Dreaming approval list of what a run proposed, read-only (`--store`, `--json`) |
 | `kirocrew memory dream run` | Ask the gateway for a Dreaming run now; it still waits for idle |
+| `kirocrew memory dream label` | Mark a per-kind sample of Dreaming proposals agree or disagree; `--report` prints precision per kind (`--list`, `--mark <id> agree\|disagree`, `--per-kind`, `--kind`, `--store`) |
 | `kirocrew memory shadow report` | Per shadow memory stage, show its flag, window, days, sessions and would-change rate, read-only (`--stage`, `--since YYYY-MM-DD` or `<n>d`, `--store`, `--json`) |
 | `kirocrew knowledge stats` | Count sources, documents and items in the knowledge library (read-only; `--json` for JSON) |
 | `kirocrew knowledge dedup` | Preview cross-source duplicate knowledge documents (dry-run) |

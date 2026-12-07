@@ -1252,11 +1252,12 @@ class TestAllowedRepoRoots:
         roots = wt._allowed_repo_roots(self._state(str(proj), str(proj)))
         assert roots == [os.path.realpath(str(proj))]
 
-    def test_projects_are_realpathed_and_stripped(self, tmp_path):
+    def test_projects_are_kept_as_stored_not_stripped(self, tmp_path):
+        """A folder name can end in a space, so padding names another folder, not ``proj``."""
         proj = tmp_path / "proj"
         proj.mkdir()
         roots = wt._allowed_repo_roots(self._state(f"  {proj}  "))
-        assert roots == [os.path.realpath(str(proj))]
+        assert roots == []
 
     def test_non_string_project_is_coerced_then_skipped(self):
         assert wt._allowed_repo_roots(self._state(12345)) == []

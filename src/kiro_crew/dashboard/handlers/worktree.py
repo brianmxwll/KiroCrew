@@ -1277,7 +1277,7 @@ def _allowed_repo_roots(state: object) -> list[str]:
     roots: list[str] = []
     slots = getattr(state, "_slots", None) or {}
     for slot in list(getattr(slots, "values", list)()):
-        project = str(getattr(slot, "project", "") or "").strip()
+        project = str(getattr(slot, "project", "") or "")
         if not project:
             continue
         resolved = os.path.realpath(project)
@@ -1346,8 +1346,9 @@ async def api_worktree_create(request: web.Request) -> web.Response:
     branch = body.get("branch")
     if not isinstance(repo, str) or not isinstance(branch, str):
         return web.json_response({"error": "repo and branch must be strings"}, status=400)
-    repo, branch = repo.strip(), branch.strip()
-    if not repo or not branch:
+    # *repo* is a chat's stored project, kept as sent: a folder name can end in a space.
+    branch = branch.strip()
+    if not repo.strip() or not branch:
         return web.json_response({"error": "repo and branch are required"}, status=400)
     if len(branch) > MAX_FOLLOWUP_BRANCH or not is_valid_followup_branch(branch):
         sel().log_api_access(

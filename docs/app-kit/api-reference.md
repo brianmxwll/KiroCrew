@@ -2739,7 +2739,8 @@ async def list_drive(request, ctx):
         return web.json_response({"code": "aws_consent_required"}, status=409)
     out = await asyncio.to_thread(
         aws.checked,
-        ["s3api", "list-objects-v2", "--bucket", bucket, "--output", "json"],
+        ["s3api", "list-objects-v2", "--bucket", bucket, "--output", "json",
+         "--expected-bucket-owner", ticket.account],
         profile,
         action="s3:ListBucket",
         consent=ticket,
@@ -2749,7 +2750,7 @@ async def list_drive(request, ctx):
 
 | Member | Description |
 |---|---|
-| `run(args, profile, timeout=30, *, region="", staging=None, consent=None)` | Runs `aws <args>` and answers `(returncode, stdout, stderr)`, both redacted (an `s3 presign` answer, the share link itself, is handed over whole). Blocking: call it through `asyncio.to_thread`. *args* is one declared operation with only that operation's own flags (`aws_cli_operations.OPERATION_FLAGS`), each given once, and no value may begin with `-`; never pass `--profile`, `--region` or any other global option: the Gateway appends *profile* (`""` for the CLI's default chain) and *region* (`""` for the profile's own), and a paid call runs in its ticket's region. A local file (`--body`, `get-object`'s output file) must be inside *staging*; the Gateway opens an upload body itself |
+| `run(args, profile, timeout=30, *, region="", staging=None, consent=None)` | Runs `aws <args>` and answers `(returncode, stdout, stderr)`, both redacted (an `s3 presign` answer, the share link itself, is handed over whole). Blocking: call it through `asyncio.to_thread`. *args* is one declared operation with only that operation's own flags (`aws_cli_operations.OPERATION_FLAGS`), each given once, and no value may begin with `-`; never pass `--profile`, `--region` or any other global option: the Gateway appends *profile* (`""` for the CLI's default chain) and *region* (`""` for the profile's own), and a paid call runs in its ticket's region. An operation whose flags include `--expected-bucket-owner` must pass it as the ticket's `account` (and `copy-object` its `--expected-source-bucket-owner` too), so S3 refuses a bucket name another account now holds. A local file (`--body`, `get-object`'s output file) must be inside *staging*; the Gateway opens an upload body itself |
 | `checked(args, profile, *, action, timeout=30, region="", staging=None, consent=None)` | `run`, answering the stdout and raising `AWSError` for a non-zero exit, with the CLI's error redacted and trimmed and an IAM hint for an authorization error |
 | `with staging(prefix="aws-") as folder:` | A private folder the Gateway cuts under its masked staging root, removed when the block ends. Pass it as `staging=folder`; it is the only folder the CLI is shown, and every other folder under that root stays hidden |
 | `await authorize(service, *, profile, region)` | A `ConsentTicket` for `"s3"` or `"ce"`, or `None` when the person has not confirmed that service for that account and region (the refusal is logged). Pass it as `consent=` to every `s3`, `s3api` and `ce` call; it lasts 15 minutes, a changed or withdrawn confirmation voids it at once, and before each such call the Gateway checks the account again (one free STS call), refusing and withdrawing the confirmation if the profile now bills another account |
@@ -2760,7 +2761,7 @@ async def list_drive(request, ctx):
 A refusal raises `AwsCliRefused` before anything runs: `not_declared`, `not_approved` (an
 update added the operation and the owner has not approved it yet), `not_enabled`,
 `operation_not_allowed`, `option_not_allowed`, `file_not_allowed`, `region_mismatch`,
-`account_changed`, `account_unverified`, `invalid_args`, `invalid_profile`,
+`bucket_owner_required`, `account_changed`, `account_unverified`, `invalid_args`, `invalid_profile`,
 `invalid_region`, `consent_required`, `consent_changed`, `staging_not_owned`,
 `staging_shadowed`, `invalid_prefix` or, from `harden_bucket`, `not_just_created` (a
 bucket this `ctx.aws_cli` did not just create new, or one it already hardened). Every call
